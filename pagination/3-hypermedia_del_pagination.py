@@ -43,9 +43,6 @@ class Server:
         """Return a page starting at index, skipping any deleted rows, along
         with the index to use to query the next page.
         """
-        if index is None:
-            index = 0
-
         rows = self.indexed_dataset()
         last_index = max(rows)
         assert isinstance(index, int) and 0 <= index <= last_index
