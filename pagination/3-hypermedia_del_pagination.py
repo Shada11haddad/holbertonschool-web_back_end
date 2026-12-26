@@ -3,7 +3,7 @@
 Deletion-resilient hypermedia pagination
 """
 import csv
-from typing import Any, Dict, List
+from typing import Dict, List
 
 
 class Server:
@@ -38,26 +38,30 @@ class Server:
             }
         return self.__indexed_dataset
 
-    def get_hyper_index(self, index: int = None,
-                        page_size: int = 10) -> Dict[str, Any]:
-        """Return a page starting at index, skipping any deleted rows, along
-        with the index to use to query the next page.
+    def get_hyper_index(self, index: int = None, page_size: int = 10) -> Dict:
+        """Return a deletion-resilient page starting at the given index.
         """
-        rows = self.indexed_dataset()
-        total = len(self.dataset())
-        assert isinstance(index, int) and 0 <= index < total
-        assert isinstance(page_size, int) and page_size > 0
+        indexed_data = self.indexed_dataset()
+        if index is None:
+            index = 0
+
+        max_index = max(indexed_data.keys()) if indexed_data else -1
+        assert isinstance(index, int) and not isinstance(index, bool)
+        assert 0 <= index <= max_index
+        assert isinstance(page_size, int) and not isinstance(page_size, bool)
+        assert page_size > 0
 
         data = []
         next_index = index
-        while len(data) < page_size and next_index < total:
-            if next_index in rows:
-                data.append(rows[next_index])
+
+        while len(data) < page_size and next_index <= max_index:
+            if next_index in indexed_data:
+                data.append(indexed_data[next_index])
             next_index += 1
 
         return {
-            'index': index,
-            'data': data,
-            'page_size': len(data),
-            'next_index': next_index if next_index < total else None
+            "index": index,
+            "data": data,
+            "page_size": len(data),
+            "next_index": next_index,
         }
