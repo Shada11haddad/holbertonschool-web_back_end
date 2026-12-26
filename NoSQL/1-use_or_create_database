@@ -1,0 +1,2 @@
+// Switches to the my_db database, created on first insert
+use my_db
